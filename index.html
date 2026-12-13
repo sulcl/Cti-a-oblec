@@ -163,6 +163,10 @@ nav button.active{color:var(--cyan);background:rgba(0,245,212,.08)}
 #micPanelAllowBtn{background:linear-gradient(90deg,var(--cyan),#00b8a9);color:#04231e;border:none;
   border-radius:999px;padding:15px 30px;font-size:19px;font-weight:900}
 #micPanelAllowBtn:active{transform:scale(.96)}
+#ttsVoiceStatus{font-size:19px;font-weight:800;margin:10px 0}
+#ttsTestBtn{background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;border:none;
+  border-radius:999px;padding:15px 30px;font-size:19px;font-weight:900}
+#ttsTestBtn:active{transform:scale(.96)}
 /* skládačka */
 #puzzleSlots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
 .puzzleSlot{width:56px;height:66px;border-radius:14px;border:3px dashed var(--border);
@@ -379,6 +383,10 @@ nav button.active{color:var(--cyan);background:rgba(0,245,212,.08)}
       tlačítkem 📲 a mikrofon pak půjde povolit. Hlasové čtení navíc potřebuje internet —
       bez něj hra nabídne skládačku a kvíz.</p>
     </div>
+    <h2 style="margin:18px 0 6px">🔊 Hlas předčítání</h2>
+    <div id="ttsVoiceStatus"></div>
+    <button id="ttsTestBtn">🔊 Otestovat hlas</button>
+    <div class="micPanelText" id="ttsVoiceHelp"></div>
   </div>
 </div>
 
@@ -491,19 +499,92 @@ const sfx = {
   unlock:()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,.2,i*.08,"sine",.1));}
 };
 
-/* ---------- TTS (až po pokusu / na požádání) ---------- */
+/* ---------- TTS (až po pokusu / na požádání) ----------
+   Pozor na výslovnost: bez českého hlasu čte cizí (např. anglický) hlas
+   české „c“ jako „k“ („copánky“ → „kopánky“). Proto:
+   1) český hlas hledáme robustně (getVoices() bývá při prvním volání
+      prázdné, hlasy dorazí až přes onvoiceschanged),
+   2) „c“ přepisujeme na „ts“ vždy (i český hlas to přečte správně),
+   3) bez českého hlasu přepíšeme celý text foneticky, aby ho cizí hlas
+      přečetl blízko češtině. Přepis jde jen do TTS, nikdy na obrazovku. */
+let ttsVoices = [];
+function refreshTtsVoices(){
+  try{ ttsVoices = ("speechSynthesis" in window) ? speechSynthesis.getVoices() : []; }
+  catch(e){ ttsVoices = []; }
+  return ttsVoices;
+}
+function czechVoice(){
+  const vs = ttsVoices.length ? ttsVoices : refreshTtsVoices();
+  const lang = v => (v.lang || "").toLowerCase().replace("_","-");
+  return vs.find(v=>lang(v) === "cs-cz") || vs.find(v=>lang(v).startsWith("cs")) || null;
+}
+if("speechSynthesis" in window){
+  refreshTtsVoices();
+  speechSynthesis.onvoiceschanged = ()=>{
+    refreshTtsVoices();
+    if(window.__voicesChanged) window.__voicesChanged();
+  };
+  /* některé prohlížeče hlasy načtou až po interakci */
+  window.addEventListener("pointerdown", ()=>refreshTtsVoices(), {once:true});
+}
+function capLike(orig, repl){
+  return (orig && orig[0] === orig[0].toUpperCase() && orig[0] !== orig[0].toLowerCase())
+    ? repl[0].toUpperCase() + repl.slice(1) : repl;
+}
+/* „c“ (ne v „ch“) → „ts“: copánky → tsopánky, culíčky → tsulíčky */
+function fixCForTts(text){
+  return String(text).replace(/c(?!h)/gi, m=>capLike(m, "ts"));
+}
+/* fonetický přepis češtiny pro cizí hlas (jen když český hlas chybí) */
+function phoneticCs(text){
+  let s = String(text);
+  const rep = (re, to) => { s = s.replace(re, m=>capLike(m, to)); };
+  rep(/ch/gi, "kh");            /* chata → khata (před c→ts!) */
+  s = fixCForTts(s);            /* copánky → tsopánky */
+  rep(/č/gi, "ch");             /* culíčky → tsulichky */
+  rep(/š/gi, "sh");
+  rep(/ž/gi, "zh");
+  rep(/ř/gi, "rzh");
+  rep(/ď/gi, "dy");
+  rep(/ť/gi, "ty");
+  rep(/ň/gi, "ny");
+  /* ě: po d/t/n/b/p/m/v/f zní jako „ye“ (něco → nyetso), jinde „e“ */
+  s = s.replace(/([dtnbpmvf])ě/gi, (m,p)=>p + capLike(m[1], "ye"));
+  rep(/ě/gi, "e");
+  rep(/j/gi, "y");              /* kroj → kroy */
+  rep(/á/gi, "a"); rep(/é/gi, "e"); rep(/í/gi, "i");
+  rep(/ó/gi, "o"); rep(/ú/gi, "u"); rep(/ů/gi, "u");
+  rep(/ý/gi, "y");
+  return s;
+}
+function speakNow(text){
+  const voice = czechVoice();
+  const spoken = voice ? fixCForTts(text) : phoneticCs(text);
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(spoken);
+  u.lang = voice ? (voice.lang || "cs-CZ") : "cs-CZ";
+  u.rate = 0.88; u.pitch = 1.12;
+  if(voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
 function speak(text){
   try{
     if(!("speechSynthesis" in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "cs-CZ"; u.rate = 0.88; u.pitch = 1.12;
-    const voice = speechSynthesis.getVoices().find(v=>v.lang && v.lang.toLowerCase().startsWith("cs"));
-    if(voice) u.voice = voice;
-    speechSynthesis.speak(u);
+    if(ttsVoices.length){ speakNow(text); return; }
+    /* hlasy ještě nejsou načtené — krátce počkej, ať se český hlas stihne
+       vybrat (jinak by první předčítání jelo cizím hlasem) */
+    let done = false;
+    const go = ()=>{ if(!done){ done = true; try{ speakNow(text); }catch(e){} } };
+    speechSynthesis.onvoiceschanged = ()=>{
+      refreshTtsVoices();
+      if(window.__voicesChanged) window.__voicesChanged();
+      if(ttsVoices.length) go();
+    };
+    refreshTtsVoices();
+    if(ttsVoices.length){ go(); return; }
+    setTimeout(go, 350);
   }catch(e){}
 }
-if("speechSynthesis" in window) speechSynthesis.getVoices();
 
 function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -926,7 +1007,40 @@ async function requestMicrophone(source){
 }
 $("#allowMicBtn").onclick = ()=>requestMicrophone("challenge");
 $("#micPanelAllowBtn").onclick = ()=>requestMicrophone("panel");
-$("#micSettingsBtn").onclick = ()=>{ sfx.tap(); $("#micOverlay").classList.add("open"); refreshMicPermission(); };
+/* ---- hlas předčítání (TTS): stav českého hlasu + test ---- */
+function renderTtsVoice(){
+  const status = $("#ttsVoiceStatus"), help = $("#ttsVoiceHelp");
+  if(!status) return;
+  if(!("speechSynthesis" in window)){
+    status.textContent = "⚠️ Tento prohlížeč předčítání neumí";
+    help.innerHTML = "Zkus hru otevřít v Chrome nebo Safari.";
+    return;
+  }
+  const voice = czechVoice();
+  if(voice){
+    status.textContent = "Český hlas: nalezen ✅";
+    help.innerHTML = "Předčítání používá český hlas" +
+      (voice.name ? " („" + voice.name + "“)" : "") + ". Ťukni na tlačítko a poslechni si ho.";
+  }else if(!ttsVoices.length){
+    status.textContent = "Český hlas: zatím se načítá…";
+    help.innerHTML = "Chvilku počkej, nebo ťukni na „Otestovat hlas“.";
+  }else{
+    status.textContent = "Český hlas: nenalezen ⚠️";
+    help.innerHTML =
+      "<p>Na tomto zařízení není český hlas, takže slova předčítá cizí hlas " +
+      "a hra mu je přepisuje foneticky (např. „copánky“ jako „tsopanky“), " +
+      "aby zněla co nejvíc česky.</p>" +
+      "<p><strong>Android:</strong> Nastavení → Systém → Jazyky → " +
+      "<strong>Výstup převodu textu na řeč</strong> → Google převod textu na řeč → " +
+      "nainstalovat hlasová data pro <strong>češtinu</strong>.</p>" +
+      "<p><strong>iPhone/iPad:</strong> Nastavení → Zpřístupnění → Mluvený obsah → " +
+      "<strong>Hlasy</strong> → stáhnout <strong>češtinu</strong>.</p>" +
+      "<p>Po instalaci hlasu hru znovu otevři a tady si ho otestuj.</p>";
+  }
+}
+window.__voicesChanged = renderTtsVoice;
+$("#ttsTestBtn").onclick = ()=>{ sfx.tap(); speak("Copánky. Culíčky. Výborně!"); setTimeout(renderTtsVoice, 500); };
+$("#micSettingsBtn").onclick = ()=>{ sfx.tap(); $("#micOverlay").classList.add("open"); refreshMicPermission(); renderTtsVoice(); };
 $("#micClose").onclick = ()=>$("#micOverlay").classList.remove("open");
 $("#micOverlay").addEventListener("click", e=>{
   if(e.target === $("#micOverlay")) $("#micOverlay").classList.remove("open");
@@ -1334,7 +1448,8 @@ window.__game = {
   state:()=>state, catalog:CATALOG, matchWord, normalizeWord, editDistance,
   openChallenge, equip, showScreen, openCalibration, correction,
   micState:()=>micState, micContextOk, requestMicrophone, refreshMicPermission,
-  openMicHelp:()=>{ $("#micOverlay").classList.add("open"); return refreshMicPermission(); },
+  speak, phoneticCs, fixCForTts, czechVoice, renderTtsVoice,
+  openMicHelp:()=>{ $("#micOverlay").classList.add("open"); renderTtsVoice(); return refreshMicPermission(); },
   snapshot:()=>({stars:state.stars, unlocked:state.unlocked.length,
     doll:state.doll, styling:state.styling, album:state.album.length,
     challenge:challenge?{item:challenge.item.id, mode:challenge.mode,
