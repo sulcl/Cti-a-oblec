@@ -2,7 +2,7 @@
  "name": "Čti a obleč",
  "short_name": "Čti a obleč",
  "lang": "cs",
- "description": "Čti česká slova, vydělej hvězdičky a nakupuj si K-pop outfity.",
+ "description": "Oblékací hra, kde se nové kousky odemykají čtením českých slov.",
  "start_url": ".",
  "scope": ".",
  "display": "standalone",
@@ -14,7 +14,7 @@
    "src": "icon.svg",
    "sizes": "any",
    "type": "image/svg+xml",
-   "purpose": "any maskable"
+   "purpose": "any"
   }
  ]
 }
