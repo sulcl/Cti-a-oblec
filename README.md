@@ -1,27 +1,33 @@
 # Čti a obleč ✨👗🎤
 
-Oblékací hra pro děti 4–8 let, kde se nové kousky oblečení odemykají
-přečtením českého slova po slabikách.
+K-pop oblékací hra pro děti 4–8 let, která učí číst: **čti slova,
+vydělávej hvězdičky a nakupuj si outfit** pro panenku Rumi nebo Zoey.
 
 ▶️ **Hrát: https://sulcl.github.io/Cti-a-oblec/**
 
 ## Jak se hraje
 
-- V **šatníku** oblékáš panenku Rumi nebo Zoey. Zamčené kousky mají na
-  kartičce české slovo rozdělené na slabiky.
-- Ťukni na zamčený kousek a **přečti slovo nahlas** do mikrofonu.
-  Když se to nepovede, můžeš slovo složit z písmenek, nebo najít
-  správný obrázek v kvízu.
-- Za každé přečtené slovo dostaneš hvězdičky a nový kousek do šatníku.
-  Celkem je ve hře **112 kousků** — vlasy, klobouky, topy, sukně,
-  kalhoty, kabáty, šaty, boty, doplňky i pódia.
-- V **butiku** najdeš celý katalog, v **albu** svoje uložené outfity
-  a ve **slabikáři** všechna slovíčka k procvičení.
+- Na **domovské obrazovce** stojí panenka na koncertním pódiu. Vidíš
+  svoji úroveň čtení, hvězdičky, denní misi a kolekce.
+- V **butiku** si vybereš kousek z **112 položek** ve třech kolekcích
+  (Třpytivá záře, Taneční parket, Městská móda). Každý kousek má
+  raritu, cenu ve hvězdičkách a české slovo rozdělené na slabiky.
+  Nejdřív si ho můžeš **vyzkoušet na panence**.
+- Ťukni na **„Přečti a kup“** a přečti slovo nahlas do mikrofonu.
+  Za čtení dostaneš hvězdičky a kousek si hned koupíš — panenka si ho
+  rovnou obleče. Když se čtení nedaří, můžeš slovo složit z písmenek
+  ve skládačce, nebo najít správný obrázek v kvízu.
+- Na **Čtecí dráze** trénuješ slovíčka a vyděláváš další hvězdičky.
+  **Denní mise** (přečti 3 slova) dá bonus +8 ⭐. Žádné časové tlaky —
+  čtení je cesta k nákupu, ne překážka.
+- V **šatníku** oblékáš koupené kousky a v **runway albu** si fotíš
+  outfity, které dostanou hodnocení hvězdičkami.
 
 Hra funguje i offline (po prvním načtení) a dá se nainstalovat jako
 aplikace tlačítkem „📲 Nainstalovat aplikaci“. Hlasové čtení potřebuje
-internet a prohlížeč Chrome nebo Safari; offline hra nabídne skládačku
-a kvíz. Postup se ukládá jen v tvém prohlížeči.
+internet, prohlížeč Chrome nebo Safari a hru otevřenou z https adresy;
+offline hra nabídne skládačku a kvíz. Postup, hvězdičky i outfity se
+ukládají jen v tvém prohlížeči.
 
 Pokud se ti hra líbí, můžeš autorovi koupit kafe tlačítkem
 „☕ Kup mi kafe“ v horní liště. Děkujeme! 💖
