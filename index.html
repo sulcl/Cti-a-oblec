@@ -227,6 +227,7 @@ nav button.active{color:var(--cyan);background:rgba(0,245,212,.08)}
   #coffeeBtn span{display:none}
   #installBtn span{display:none}
   #micSettingsBtn span{display:none}
+  #downloadBtn span{display:none}
   .overlay{padding:8px}
   .dialog{padding:14px 14px 16px;max-height:97dvh;border-radius:22px}
   .dialog .closeX{width:40px;height:40px}
@@ -260,6 +261,7 @@ nav button.active{color:var(--cyan);background:rgba(0,245,212,.08)}
     <button class="parentBtn" id="micSettingsBtn" aria-label="Nastavení mikrofonu">🎤 <span>Mikrofon</span></button>
     <button class="parentBtn" id="installBtn" hidden>📲 <span>Nainstalovat aplikaci</span></button>
     <button class="parentBtn" id="coffeeBtn" data-coffee>☕ <span>Kup mi kafe</span></button>
+    <button class="parentBtn" id="downloadBtn" title="Stáhnout aktuální verzi" aria-label="Stáhnout aktuální verzi">⬇️ <span>Stáhnout aktuální verzi</span></button>
   </header>
   <main>
     <section class="screen active" id="screen-wardrobe">
@@ -1338,6 +1340,31 @@ window.__game = {
     challenge:challenge?{item:challenge.item.id, mode:challenge.mode,
       fails:challenge.fails, solved:challenge.solved}:null})
 };
+
+/* Stáhnout aktuální verzi hry jako jeden HTML soubor.
+   Na webu stáhne čerstvý index.html ze serveru (mimo offline cache),
+   z lokálního souboru uloží právě běžící verzi. */
+window.downloadCurrentVersion = async function(filename){
+  let html = null;
+  if (location.protocol.startsWith("http")) {
+    try {
+      const url = new URL("index.html", location.href);
+      url.searchParams.set("stahnout", Date.now());
+      const res = await fetch(url, {cache: "no-store"});
+      if (res.ok) html = await res.text();
+    } catch(e) {}
+  }
+  if (!html) html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([html], {type: "text/html;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+};
+
+document.getElementById('downloadBtn').addEventListener('click',()=>window.downloadCurrentVersion('cti-a-oblec.html'));
 
 </script>
 <script>

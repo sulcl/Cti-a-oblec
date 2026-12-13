@@ -1,5 +1,5 @@
 /* Čti a obleč — offline cache (PWA) */
-const CACHE = "cti-a-oblec-v2";
+const CACHE = "cti-a-oblec-v3";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -11,6 +11,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).searchParams.has("stahnout")) return;
   e.respondWith(
     fetch(e.request).then(res => {
       const copy = res.clone();
