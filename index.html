@@ -590,6 +590,27 @@ nav button .ico{font-size:20px}
   .collectionCard{flex:0 0 168px}
   #previewStage{height:50dvh}
 }
+
+/* oprava po zpetne vazbe 2026-12-14: sovicka nezasahuje do panenky,
+   karty satniku nevykukuji oriznute pod navigaci */
+@media (max-aspect-ratio: 1/1){
+  #homePanel .mascotBubble{left:8px;bottom:164px;width:min(40%,200px);
+    font-size:12px;padding:8px 11px;border-radius:15px}
+  #homePanel .mascotBubble:before{left:20px}
+  #wardrobePanel{height:auto;max-height:52dvh;padding-bottom:92px}
+  #itemCarousel .itemCard{flex:0 0 94px}
+  #itemCarousel .thumbBox{aspect-ratio:768/880}
+  #itemCarousel .word{font-size:12px;min-height:15px;margin-top:4px}
+  #itemCarousel .cardFoot{min-height:22px;margin-top:3px}
+}
+@media (max-aspect-ratio: 1/1){
+  #homePanel .idolCard{width:152px;padding:7px 9px}
+  #homePanel .idolCard img{width:36px;height:36px}
+  #homePanel .idolCard .idolName{font-size:16px}
+}
+@media (min-aspect-ratio: 1/1){
+  #homePanel .mascotBubble{font-size:13px;padding:9px 12px;max-width:300px}
+}
 </style>
 </head>
 <body>
