@@ -611,6 +611,25 @@ nav button .ico{font-size:20px}
 @media (min-aspect-ratio: 1/1){
   #homePanel .mascotBubble{font-size:13px;padding:9px 12px;max-width:300px}
 }
+
+/* oprava po zpetne vazbe 2026-12-14 (2): na mobilu zadny overlay
+   nezasahuje do panenky - prepinac, idol karta i akce jsou uzke
+   sloupce u okraju mimo siluetu (volny pas ~90px na kazde strane) */
+@media (max-aspect-ratio: 1/1) and (max-width:560px){
+  .dollSwitch{top:52px;left:8px;flex-direction:column;gap:3px;padding:3px}
+  .dollSwitch button{padding:6px 10px;font-size:13px;text-align:center}
+  #homePanel .idolCard{top:52px;right:8px;width:86px;flex-direction:column;
+    gap:4px;padding:8px 7px;text-align:center;border-radius:16px}
+  #homePanel .idolCard img{width:34px;height:34px}
+  #homePanel .idolCard .grow{width:100%}
+  #homePanel .idolCard .idolName{font-size:15px}
+  #homePanel .idolCard .levelTitle{font-size:11px;line-height:1.25;margin:1px 0 5px}
+  #homePanel .homeCtas{top:212px;right:8px;width:72px;gap:7px}
+  #homePanel .homeCtas .bigCta{font-size:11px;padding:9px 3px}
+  .stageActions{top:52px;right:8px;width:86px;gap:6px}
+  .stageActions button{font-size:11.5px;padding:7px 5px;line-height:1.2;text-align:center}
+  #homePanel .mascotBubble{width:min(34%,140px);font-size:11.5px}
+}
 </style>
 </head>
 <body>
