@@ -1,5 +1,5 @@
 /* Čti a obleč — offline cache (PWA) */
-const CACHE = "cti-a-oblec-v19";
+const CACHE = "cti-a-oblec-v20";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-v2.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

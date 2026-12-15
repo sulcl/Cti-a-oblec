@@ -23,6 +23,13 @@ vydělávej hvězdičky a nakupuj si outfit** pro panenku Rumi nebo Zoey.
 - V **šatníku** oblékáš koupené kousky a v **runway albu** si fotíš
   outfity, které dostanou hodnocení hvězdičkami.
 
+Hra je ve třech jazycích — **čeština, English, Deutsch** — včetně čtení
+slov v daném jazyce (112 slov v každém jazyce). Jazyk se přepíná
+v rodičovském panelu (🎤 v horní liště) a sdílí se s ostatními aplikacemi.
+The game speaks Czech, English and German, including reading words in
+each language. Das Spiel spricht Tschechisch, Englisch und Deutsch,
+auch beim Lesen der Wörter.
+
 Hra funguje i offline (po prvním načtení) a dá se nainstalovat jako
 aplikace tlačítkem „📲 Nainstalovat aplikaci“. Hlasové čtení potřebuje
 internet, prohlížeč Chrome nebo Safari a hru otevřenou z https adresy;
